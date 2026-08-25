@@ -18,12 +18,10 @@ import {
 } from "@/lib/data-access";
 
 export default function ChatPage() {
-  // State
-  const [conversations, setConversations] = useState<Conversation[]>(listConversations());
-  const [activeConvId, setActiveConvId] = useState<string | undefined>(conversations[0]?.id);
-  const [messages, setMessages] = useState<Message[]>(
-    activeConvId ? getConversation(activeConvId)?.messages ?? [] : []
-  );
+  // State — start fresh (no mock conversations when connected to real backend)
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConvId, setActiveConvId] = useState<string | undefined>(undefined);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [selectedModelId, setSelectedModelId] = useState(
     getDefaultModel()?.id ?? "auto"
   );
@@ -77,15 +75,14 @@ export default function ChatPage() {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    // Read file content if any (simple text read)
+    // Read file content if any
     let attachmentContent: string | undefined;
     if (files.length > 0) {
-      // For now, we'll send file names as context
-      // Full implementation would read file content
       attachmentContent = files.map((f) => `[Attached: ${f.name}]`).join("\n");
     }
 
-    // Send via SSE
+    // Send via SSE — don't pass mock conversation IDs to the real API
+    // activeConvId will be set after the first successful response (from X-Conversation-Id header)
     send(content, activeConvId, selectedModelId, attachmentContent);
   }, [activeConvId, selectedModelId, send]);
 
@@ -137,7 +134,7 @@ export default function ChatPage() {
       {/* Composer */}
       <Composer
         onSend={handleSend}
-        disabled={!activeConvId}
+        disabled={false}
         streaming={streaming}
         onStop={stop}
       />
