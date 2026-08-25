@@ -1,0 +1,21 @@
+# บังคับ LF สำหรับไฟล์ที่ CRLF จะทำให้พัง
+# บริบท: core.autocrlf = true ถูกตั้งไว้ระดับ global บนเครื่อง Windows
+# ถ้า docker/entrypoint.sh ถูก checkout เป็น CRLF, shebang จะพังใน alpine container
+# (design/implementation.md § Windows + Docker Desktop notes)
+
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+Dockerfile.*    text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+
+# ไฟล์ binary — ห้ามแปลง line ending
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.webp          binary
+*.ico           binary
+*.woff          binary
+*.woff2         binary
+*.xlsx          binary

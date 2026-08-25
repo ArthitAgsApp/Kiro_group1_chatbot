@@ -1,0 +1,39 @@
+# ---- Secrets (ห้าม commit เด็ดขาด) ----
+.env
+.env.local
+.env.*.local
+
+# ---- Dependencies ----
+node_modules/
+
+# ---- Build output ----
+.next/
+out/
+dist/
+build/
+
+# ---- Test output ----
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ---- OS artifacts ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Editor ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# ---- TypeScript ----
+*.tsbuildinfo
+next-env.d.ts
