@@ -7,19 +7,13 @@ import { MessageThread } from "@/components/chat/MessageThread";
 import { ModelSelector } from "@/components/chat/ModelSelector";
 import { Composer } from "@/components/chat/Composer";
 import { useChatStream } from "@/hooks/useChatStream";
-import {
-  listConversations,
-  getConversation,
-  listModels,
-  getDefaultModel,
-  createConversation,
-  type Conversation,
-  type Message,
-} from "@/lib/data-access";
+import { useConversations } from "@/hooks/useConversations";
+import { listModels, getDefaultModel, type Message } from "@/lib/data-access";
 
 export default function ChatPage() {
-  // State — start fresh (no mock conversations when connected to real backend)
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  // Conversations from real API
+  const { conversations, refresh, loadConversation, deleteConversation } = useConversations();
+
   const [activeConvId, setActiveConvId] = useState<string | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedModelId, setSelectedModelId] = useState(
@@ -29,10 +23,12 @@ export default function ChatPage() {
 
   const models = listModels();
 
-  // Chat stream hook — real SSE or mock based on env
+  // Chat stream hook
   const { send, stop, streaming, streamingContent, error } = useChatStream({
     onComplete: (assistantMsg) => {
       setMessages((prev) => [...prev, assistantMsg]);
+      // Refresh conversation list to show new/updated conversation
+      refresh();
     },
     onError: (errMsg) => {
       setChatError(errMsg);
@@ -40,33 +36,33 @@ export default function ChatPage() {
   });
 
   // Handlers
-  const selectConversation = useCallback((id: string) => {
+  const selectConversation = useCallback(async (id: string) => {
     setActiveConvId(id);
-    const data = getConversation(id);
-    setMessages(data?.messages ?? []);
+    setChatError(null);
+    const detail = await loadConversation(id);
+    if (detail) {
+      setMessages(detail.messages);
+    }
+  }, [loadConversation]);
+
+  const handleNew = useCallback(() => {
+    setActiveConvId(undefined);
+    setMessages([]);
     setChatError(null);
   }, []);
 
-  const handleNew = useCallback(() => {
-    const conv = createConversation("New chat", selectedModelId);
-    setConversations((prev) => [conv, ...prev]);
-    setActiveConvId(conv.id);
-    setMessages([]);
-    setChatError(null);
-  }, [selectedModelId]);
-
-  const handleDelete = useCallback((id: string) => {
-    setConversations((prev) => prev.filter((c) => c.id !== id));
-    if (activeConvId === id) {
+  const handleDelete = useCallback(async (id: string) => {
+    const success = await deleteConversation(id);
+    if (success && activeConvId === id) {
       setActiveConvId(undefined);
       setMessages([]);
     }
-  }, [activeConvId]);
+  }, [activeConvId, deleteConversation]);
 
   const handleSend = useCallback((content: string, files: File[]) => {
     setChatError(null);
 
-    // Add user message immediately
+    // Add user message immediately (optimistic)
     const userMsg: Message = {
       id: `msg-${Date.now()}`,
       role: "user",
@@ -75,14 +71,13 @@ export default function ChatPage() {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    // Read file content if any
+    // File attachment content
     let attachmentContent: string | undefined;
     if (files.length > 0) {
       attachmentContent = files.map((f) => `[Attached: ${f.name}]`).join("\n");
     }
 
-    // Send via SSE — don't pass mock conversation IDs to the real API
-    // activeConvId will be set after the first successful response (from X-Conversation-Id header)
+    // Send via SSE — conversationId may be undefined (auto-create)
     send(content, activeConvId, selectedModelId, attachmentContent);
   }, [activeConvId, selectedModelId, send]);
 
@@ -90,7 +85,13 @@ export default function ChatPage() {
     <AppShell
       sidebarContent={
         <ConversationList
-          conversations={conversations}
+          conversations={conversations.map((c) => ({
+            id: c.id,
+            title: c.title,
+            modelId: c.modelId,
+            updatedAt: c.updatedAt,
+            messageCount: c.messageCount,
+          }))}
           activeId={activeConvId}
           onSelect={selectConversation}
           onDelete={handleDelete}
