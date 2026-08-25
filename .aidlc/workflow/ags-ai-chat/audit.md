@@ -124,3 +124,28 @@
 - **Action**: approved
 - **Artifacts**: tasks.md (v2), aidlc-manifest.yaml (artifacts.tasks.status → approved, sharedPhases += tasks)
 - **Outcome**: Tasks v2 approved by user — 96 tasks / 19 phases / 7 waves. Handoff to aidlc-implement (mode selection pending user choice).
+
+### [2025-08-25T16:05:00+07:00] Implementation: Mode selected
+- **Phase**: implementation
+- **Action**: mode-selection
+- **Artifacts**: aidlc-manifest.yaml (state.implementationMode = standard, implementation.currentTask = 1.1, currentWave = 1)
+- **Outcome**: ผู้ใช้เลือก "go" → standard mode. เหตุผลที่แนะนำ standard: policy hands-on-project บังคับหยุดรอยืนยันจบทุก wave + D4-8 = sequential ทำให้ parallel/autonomous ขัดข้อบังคับ; task 2.5 (smoke test adapter) และ 3.1 (design-system decisions) ต้องมีการตัดสินใจของผู้ใช้
+
+### [2025-08-25T16:10:00+07:00] Task Complete: 1.1 — Git repository + ignore rules
+- **Phase**: implementation
+- **Action**: task 1.1 implemented (standard mode)
+- **Artifacts**: `.gitignore` (new), `.gitattributes` (new), git repo initialized on branch `main`, commit `7a2de27`
+- **Outcome**: pass — 402 files / 66,578 insertions ใน initial commit
+- **Decision**: repo root = **workspace root** ไม่ใช่ subfolder `ags-ai-chat/` ตามผังใน design/implementation.md เหตุผล: task 3.1 ต้องสร้าง `.kiro/steering/design-system.md` และ design-system-policies บังคับ sync steering กับไฟล์ `.css` ถ้า init ใน subfolder ไฟล์ steering + spec ทั้งหมดจะอยู่นอก repo. ถือว่า `ags-ai-chat/` ในผังคือชื่อเรียก project root
+- **Verified via**:
+  - `git check-ignore -v .DS_Store` → ถูก ignore ทั้ง root และ initial-requirements/
+  - `git symbolic-ref --short HEAD` → `main`
+  - grep `sk-or-v1-[A-Za-z0-9]{20,}` และ `(ghp_|github_pat_)[A-Za-z0-9_]{20,}` ทั่วทุกไฟล์ → clean (สำคัญเพราะ gitleaks ยังตั้งไม่เสร็จ — task 1.4)
+  - `git status --porcelain` หลัง commit → ว่าง (working tree สะอาด)
+- **หมายเหตุ**: `core.autocrlf = true` ตั้งไว้ระดับ global บนเครื่องนี้ — ไม่แก้ตามนโยบาย git safety, ใช้ `.gitattributes` จัดการแทน · commit แรกมี BOM ติด subject จาก `Out-File -Encoding utf8` (PS 5.1) แก้ด้วย `--amend` โดยใช้ `UTF8Encoding($false)`
+
+### [2025-08-25T16:15:00+07:00] Implementation: Mode change + FE-first + pre-approve
+- **Phase**: implementation
+- **Action**: mode-selection (revised)
+- **Artifacts**: aidlc-manifest.yaml (implementationMode → autonomous), decisions-tasks.md (Add-on T6)
+- **Outcome**: ผู้ใช้เปลี่ยนเป็น autonomous mode + FE-first order + pre-approve design system decisions + "ถ้าติดปัญหาให้ถามก่อน". จะทำ 1.2 → 3.1–3.4 → 4.1–4.8 ก่อนแล้วรายงาน จากนั้น infra/DB/OAuth.

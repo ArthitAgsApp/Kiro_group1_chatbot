@@ -10,7 +10,7 @@ state:
   sharedPhases: [context, requirements, design, tasks]
   mode: "comprehensive"
   foundationSkipped: false
-  implementationMode: "standard"
+  implementationMode: "autonomous"
   quickPath: false
 versions:
   resolved_at: "2025-08-25T15:10:00+07:00"
@@ -71,9 +71,10 @@ artifacts:
     largestGate: 20
 implementation:
   totalTasks: 96
-  completedTasks: 0
-  currentTask: "1.1"
+  completedTasks: 1
+  currentTask: "1.2"
   currentWave: 1
+  repoRoot: "workspace root (ไม่ใช่ subfolder ags-ai-chat/) — .kiro + .aidlc ถูก version ด้วย"
 context-summary:
   type: "Greenfield"
   scope: "new"

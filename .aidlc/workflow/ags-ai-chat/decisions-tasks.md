@@ -275,3 +275,22 @@
 | Dependency bug | 1 (2.4/2.5) | 0 |
 
 Decision อื่นทั้งหมด (D4-2 ถึง D4-10) **ไม่เปลี่ยน**
+
+
+### T6 — FE-first execution order + autonomous mode + pre-approve design system
+
+**Trigger**: ผู้ใช้ขอ "ทำ front end ก่อนเพื่อเห็นหน้าเว็บ" + "ใช้ autonomous mode / ใช้ค่าแนะนำทั้งหมดสำหรับ design system / ถ้า smoke test ผ่านให้เดินต่อ / เดินต่อจนจบ wave แล้วค่อยรายงาน / ถ้าติดปัญหาให้ถามก่อน"
+
+**การเปลี่ยนแปลง**:
+
+1. **Mode**: standard → **autonomous** — ทำต่อเนื่องจนจบ wave ไม่หยุดรอทุก task
+2. **Execution order (Wave 1)**: ปรับให้เห็นหน้าจอเร็วที่สุด
+   - 1.2 (scaffold) → 3.1 (design system) → 3.2 (token .css) → 3.3 (primitives) → 3.4 (shell) → 4.1–4.8 (chat UI mock) → **หยุดรายงาน**
+   - จากนั้น: 1.3, 1.4, 1.5, 1.6, 1.7, Phase 2 ทั้งหมด
+3. **Design system pre-approve**: ผมเลือก palette / ฟอนต์ / blueprint เองตาม requirements + UX best practice โดยไม่หยุดถาม (บันทึกใน `design-system.md` ให้ traceable)
+4. **Smoke test (2.5)**: ถ้าผ่านให้เดินต่อเลย · ถ้าไม่ผ่านให้ **หยุดถาม** (เลือก fallback)
+5. **ปัญหาอื่น**: ถ้าติดให้ถามก่อนดำเนินการต่อ
+
+**ผลต่อ wave structure**: ไม่เปลี่ยน 7 waves — เปลี่ยนแค่ลำดับ **ภายใน** Wave 1 (ทำ Phase 3 + 4 ก่อน Phase 1.3–1.7 และ Phase 2) · Wave 2 (เดิม) ถูกรวมเข้า Wave 1 ที่ปรับแล้ว · หลังจากเห็นหน้าจอ จะกลับมาทำ infra + DB ของ Wave 1 เดิมก่อนเข้า Wave 3
+
+**เหตุผล**: workshop — ต้องเห็นผลงานหน้าจอเร็วที่สุดเพื่อ validate UX ก่อนลงทุนกับ infra/backend

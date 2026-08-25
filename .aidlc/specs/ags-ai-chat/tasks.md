@@ -44,7 +44,7 @@ Task **4.1** เป็นสัญญาที่ Wave 3–4 ต้อง implem
 
 - [ ] 1. Repository & Toolchain
 
-  - [ ] 1.1 Git repository + ignore rules
+  - [x] 1.1 Git repository + ignore rules
     - **Deps**: — | **Ref**: `design/implementation.md` — Directory structure
     - `git init -b main` ที่ root ของโปรเจกต์
     - `.gitignore`: `.env`, `.env.local`, `node_modules`, `.next`, `coverage`, `playwright-report`, `test-results`
