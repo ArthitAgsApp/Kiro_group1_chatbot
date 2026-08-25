@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const adminNav = [
   { href: "/admin/models", label: "Models" },
@@ -16,12 +17,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-[var(--color-surface-alt)]">
       {/* Header */}
-      <header className="h-[var(--header-h)] bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center px-[var(--content-px)]">
-        <Link href="/" className="text-[var(--fs-lg)] font-[var(--fw-semibold)] text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors">
-          AGS AI Chat
-        </Link>
-        <span className="mx-[var(--space-3)] text-[var(--color-text-muted)]">/</span>
-        <span className="text-[var(--fs-base)] font-[var(--fw-medium)] text-[var(--color-text-secondary)]">Admin</span>
+      <header className="h-[var(--header-h)] bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center justify-between px-[var(--content-px)]">
+        <div className="flex items-center">
+          <Link href="/" className="text-[var(--fs-lg)] font-[var(--fw-semibold)] text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors">
+            AGS AI Chat
+          </Link>
+          <span className="mx-[var(--space-3)] text-[var(--color-text-muted)]">/</span>
+          <span className="text-[var(--fs-base)] font-[var(--fw-medium)] text-[var(--color-text-secondary)]">Admin</span>
+        </div>
+        <ThemeToggle />
       </header>
 
       <div className="flex">

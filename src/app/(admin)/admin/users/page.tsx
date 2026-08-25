@@ -8,7 +8,7 @@ interface User { id: string; name: string | null; email: string | null; role: st
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
 
-  useEffect(() => { fetch("/api/users").then((r) => r.json()).then(setUsers).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/users").then((r) => r.ok ? r.json() : []).then((data) => setUsers(Array.isArray(data) ? data : [])).catch(() => {}); }, []);
 
   const updateRole = async (id: string, role: string) => {
     await fetch(`/api/users/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role }) });

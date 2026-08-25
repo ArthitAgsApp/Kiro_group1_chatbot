@@ -1,5 +1,7 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
 interface HeaderProps {
   userName?: string;
   userRole?: string;
@@ -29,8 +31,9 @@ function Header({ userName, userRole, onToggleSidebar }: HeaderProps) {
         </span>
       </div>
 
-      {/* Right: user info */}
+      {/* Right: theme toggle + user info */}
       <div className="flex items-center gap-[var(--space-3)]">
+        <ThemeToggle />
         {userName && (
           <div className="flex items-center gap-[var(--space-2)]">
             <div className="w-8 h-8 rounded-[var(--radius-full)] bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--fs-sm)] font-[var(--fw-semibold)] text-[var(--color-primary)]">
