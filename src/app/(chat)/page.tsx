@@ -6,6 +6,7 @@ import { ConversationList } from "@/components/chat/ConversationList";
 import { MessageThread } from "@/components/chat/MessageThread";
 import { ModelSelector } from "@/components/chat/ModelSelector";
 import { Composer } from "@/components/chat/Composer";
+import { useChatStream } from "@/hooks/useChatStream";
 import {
   listConversations,
   getConversation,
@@ -26,17 +27,26 @@ export default function ChatPage() {
   const [selectedModelId, setSelectedModelId] = useState(
     getDefaultModel()?.id ?? "auto"
   );
-  const [streaming, setStreaming] = useState(false);
-  const [streamingContent, setStreamingContent] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   const models = listModels();
+
+  // Chat stream hook — real SSE or mock based on env
+  const { send, stop, streaming, streamingContent, error } = useChatStream({
+    onComplete: (assistantMsg) => {
+      setMessages((prev) => [...prev, assistantMsg]);
+    },
+    onError: (errMsg) => {
+      setChatError(errMsg);
+    },
+  });
 
   // Handlers
   const selectConversation = useCallback((id: string) => {
     setActiveConvId(id);
     const data = getConversation(id);
     setMessages(data?.messages ?? []);
+    setChatError(null);
   }, []);
 
   const handleNew = useCallback(() => {
@@ -44,21 +54,21 @@ export default function ChatPage() {
     setConversations((prev) => [conv, ...prev]);
     setActiveConvId(conv.id);
     setMessages([]);
+    setChatError(null);
   }, [selectedModelId]);
 
   const handleDelete = useCallback((id: string) => {
-    setDeleteTarget(id);
-    // Simulate deletion
     setConversations((prev) => prev.filter((c) => c.id !== id));
     if (activeConvId === id) {
       setActiveConvId(undefined);
       setMessages([]);
     }
-    setDeleteTarget(null);
   }, [activeConvId]);
 
-  const handleSend = useCallback((content: string, _files: File[]) => {
-    // Add user message
+  const handleSend = useCallback((content: string, files: File[]) => {
+    setChatError(null);
+
+    // Add user message immediately
     const userMsg: Message = {
       id: `msg-${Date.now()}`,
       role: "user",
@@ -67,47 +77,17 @@ export default function ChatPage() {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    // Simulate streaming response
-    setStreaming(true);
-    setStreamingContent("");
-    const mockResponse = "This is a simulated response from the AI model. In the real implementation, this will be streamed from OpenRouter via SSE.\n\nThe mock response demonstrates that the UI handles streaming state, typing indicators, and token rendering correctly.";
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i < mockResponse.length) {
-        setStreamingContent((prev) => prev + mockResponse[i]);
-        i++;
-      } else {
-        clearInterval(interval);
-        // Finalize
-        const assistantMsg: Message = {
-          id: `msg-${Date.now() + 1}`,
-          role: "assistant",
-          content: mockResponse,
-          createdAt: new Date().toISOString(),
-          model: selectedModelId === "auto" ? "minimax/minimax-m3:free" : selectedModelId,
-          tokenCount: Math.floor(mockResponse.length / 4),
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
-        setStreaming(false);
-        setStreamingContent("");
-      }
-    }, 15);
-  }, [selectedModelId]);
-
-  const handleStop = useCallback(() => {
-    setStreaming(false);
-    if (streamingContent) {
-      const partialMsg: Message = {
-        id: `msg-${Date.now()}`,
-        role: "assistant",
-        content: streamingContent + " [stopped]",
-        createdAt: new Date().toISOString(),
-        model: selectedModelId === "auto" ? "minimax/minimax-m3:free" : selectedModelId,
-      };
-      setMessages((prev) => [...prev, partialMsg]);
-      setStreamingContent("");
+    // Read file content if any (simple text read)
+    let attachmentContent: string | undefined;
+    if (files.length > 0) {
+      // For now, we'll send file names as context
+      // Full implementation would read file content
+      attachmentContent = files.map((f) => `[Attached: ${f.name}]`).join("\n");
     }
-  }, [streamingContent, selectedModelId]);
+
+    // Send via SSE
+    send(content, activeConvId, selectedModelId, attachmentContent);
+  }, [activeConvId, selectedModelId, send]);
 
   return (
     <AppShell
@@ -121,7 +101,7 @@ export default function ChatPage() {
         />
       }
     >
-      {/* Header extension: model selector */}
+      {/* Model selector bar */}
       <div className="flex items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-2)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <ModelSelector
           models={models}
@@ -129,6 +109,23 @@ export default function ChatPage() {
           onSelect={setSelectedModelId}
         />
       </div>
+
+      {/* Error banner */}
+      {(chatError || error) && (
+        <div className="px-[var(--space-4)] py-[var(--space-2)] bg-red-50 border-b border-[var(--color-danger)]/20 text-[var(--fs-sm)] text-[var(--color-danger)] flex items-center gap-[var(--space-2)]">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 3a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 018 4zm0 8a1 1 0 110-2 1 1 0 010 2z" />
+          </svg>
+          {chatError || error}
+          <button
+            type="button"
+            onClick={() => setChatError(null)}
+            className="ml-auto text-[var(--color-danger)] hover:opacity-70"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Messages */}
       <MessageThread
@@ -142,7 +139,7 @@ export default function ChatPage() {
         onSend={handleSend}
         disabled={!activeConvId}
         streaming={streaming}
-        onStop={handleStop}
+        onStop={stop}
       />
     </AppShell>
   );
