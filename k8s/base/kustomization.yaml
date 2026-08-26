@@ -6,6 +6,8 @@ namespace: ags-ai-chat
 resources:
   - namespace.yaml
   - configmap.yaml
+  # secret.yaml ถูก gitignore (มีค่าจริง) — ก่อน deploy ให้คัดลอกจากแม่แบบ:
+  #   cp secret.example.yaml secret.yaml   แล้วใส่ค่าจริง
   - secret.yaml
   - postgres.yaml
   - redis.yaml
@@ -17,6 +19,8 @@ commonLabels:
   app.kubernetes.io/managed-by: kustomize
 
 images:
+  # แทนที่ <AWS_ACCOUNT_ID> ด้วย account ของคุณ หรือ override ตอน deploy:
+  #   kustomize edit set image AGS_AI_CHAT_IMAGE=<acct>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>
   - name: AGS_AI_CHAT_IMAGE
-    newName: 220496146199.dkr.ecr.ap-southeast-1.amazonaws.com/kiro-group-1-chat-bot-llm
+    newName: <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/kiro-group-1-chat-bot-llm
     newTag: latest
