@@ -48,12 +48,21 @@ function MessageBubble({ message }: MessageBubbleProps) {
         </div>
 
         {/* Meta */}
-        <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)]">
+        <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] flex-wrap">
           <span className="text-[var(--fs-xs)] text-[var(--color-text-muted)]">
             {new Date(message.createdAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
           </span>
           {isAssistant && message.model && (
             <Badge variant="accent">{message.model.split("/").pop()}</Badge>
+          )}
+          {isAssistant && message.taskType && (
+            <Badge variant="default">{message.taskType.replace(/_/g, " ")}</Badge>
+          )}
+          {isAssistant && message.wasFallback && (
+            <Badge variant="warning">Fallback</Badge>
+          )}
+          {isAssistant && message.provider && message.provider !== "openrouter" && (
+            <Badge variant="success">{message.provider}</Badge>
           )}
           {isAssistant && message.tokenCount && (
             <span className="text-[var(--fs-xs)] text-[var(--color-text-muted)]">

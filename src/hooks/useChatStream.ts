@@ -10,6 +10,9 @@ interface StreamEvent {
   tokenCount?: number;
   error?: string;
   categories?: string[];
+  taskType?: string;
+  wasFallback?: boolean;
+  provider?: string;
 }
 
 interface UseChatStreamOptions {
@@ -121,6 +124,9 @@ export function useChatStream(options?: UseChatStreamOptions) {
                   createdAt: new Date().toISOString(),
                   model: event.model || model,
                   tokenCount: event.tokenCount || tokenCount,
+                  taskType: event.taskType,
+                  wasFallback: event.wasFallback,
+                  provider: event.provider,
                 };
                 options?.onComplete?.(msg);
                 return;

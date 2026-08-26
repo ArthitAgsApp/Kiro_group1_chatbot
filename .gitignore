@@ -29,7 +29,9 @@ yarn-error.log*
 Thumbs.db
 desktop.ini
 
-# ---- Editor ----
+# ---- Other project folders ----
+workshopNo2/
+Group1ChatbotLLM.zip
 .vscode/*
 !.vscode/extensions.json
 .idea/

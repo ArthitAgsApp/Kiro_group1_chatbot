@@ -59,7 +59,7 @@ export default function ChatPage() {
     }
   }, [activeConvId, deleteConversation]);
 
-  const handleSend = useCallback((content: string, files: File[]) => {
+  const handleSend = useCallback(async (content: string, files: File[]) => {
     setChatError(null);
 
     // Add user message immediately (optimistic)
@@ -71,13 +71,22 @@ export default function ChatPage() {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    // File attachment content
+    // Read file content (real content — server will scan for sensitive data)
     let attachmentContent: string | undefined;
     if (files.length > 0) {
-      attachmentContent = files.map((f) => `[Attached: ${f.name}]`).join("\n");
+      const contents: string[] = [];
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          contents.push(`--- ${file.name} ---\n${text}`);
+        } catch {
+          contents.push(`[Could not read: ${file.name}]`);
+        }
+      }
+      attachmentContent = contents.join("\n\n");
     }
 
-    // Send via SSE — conversationId may be undefined (auto-create)
+    // Send via SSE
     send(content, activeConvId, selectedModelId, attachmentContent);
   }, [activeConvId, selectedModelId, send]);
 

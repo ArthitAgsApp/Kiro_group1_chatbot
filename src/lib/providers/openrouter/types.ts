@@ -23,4 +23,7 @@ export interface StreamEvent {
   tokenCount?: number;
   error?: string;
   categories?: string[];
+  taskType?: string;
+  wasFallback?: boolean;
+  provider?: string;
 }

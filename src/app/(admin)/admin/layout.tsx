@@ -6,8 +6,10 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const adminNav = [
   { href: "/admin/models", label: "Models" },
+  { href: "/admin/routing", label: "Routing Rules" },
   { href: "/admin/prompts", label: "System Prompts" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/usage", label: "Usage" },
   { href: "/admin/audit", label: "Audit Log" },
 ];
 

@@ -10,6 +10,7 @@ import { scanText } from "@/lib/services/sensitive-data/scanner";
 import { routeMessage } from "@/lib/services/model-router/router";
 import { buildMessages } from "./message-builder";
 import { streamChatCompletion } from "@/lib/providers/openrouter/stream";
+import { getCurrentProviderName } from "@/lib/providers/openrouter/client";
 import { writeAuditLog } from "@/lib/services/audit/logger";
 import { AppError } from "@/lib/errors";
 import { db } from "@/lib/db";
@@ -69,7 +70,7 @@ export async function orchestrateChat(request: ChatRequest): Promise<ChatStreamR
 
   // 3. Route model (P5 — always returns model in allowlist)
   const route = modelId && modelId !== "auto"
-    ? { modelId, reason: "user-selected" }
+    ? { modelId, taskType: "general_qa" as const, category: "general", wasFallback: false, reason: "user-selected" }
     : routeMessage(message);
 
   // 4. Acquire concurrency slot
@@ -185,6 +186,17 @@ export async function orchestrateChat(request: ChatRequest): Promise<ChatStreamR
             model: route.modelId,
             tokenCount: totalTokens,
           });
+
+          // Yield enhanced done event with routing info
+          yield {
+            type: "done",
+            model: route.modelId,
+            tokenCount: totalTokens,
+            taskType: route.taskType,
+            wasFallback: route.wasFallback,
+            provider: getCurrentProviderName(),
+          } as StreamEvent;
+          return;
         }
 
         if (event.type === "error") {
