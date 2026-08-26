@@ -76,6 +76,18 @@
   --sidebar-w: 280px;
   --header-h: 56px;
   --content-px: 1.5rem;
+
+  /* --- Badge --- */
+  --badge-default-bg: #F1F5F9;
+  --badge-default-text: #475569;
+  --badge-success-bg: #DCFCE7;
+  --badge-success-text: #166534;
+  --badge-danger-bg: #FEE2E2;
+  --badge-danger-text: #991B1B;
+  --badge-warning-bg: #FEF3C7;
+  --badge-warning-text: #92400E;
+  --badge-accent-bg: #EDE9FE;
+  --badge-accent-text: #5B21B6;
 }
 
 /* ===== Dark Mode ===== */
@@ -103,6 +115,18 @@
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+
+  /* --- Badge (dark) --- */
+  --badge-default-bg: #334155;
+  --badge-default-text: #CBD5E1;
+  --badge-success-bg: #064E3B;
+  --badge-success-text: #6EE7B7;
+  --badge-danger-bg: #450A0A;
+  --badge-danger-text: #FCA5A5;
+  --badge-warning-bg: #451A03;
+  --badge-warning-text: #FCD34D;
+  --badge-accent-bg: #2E1065;
+  --badge-accent-text: #C4B5FD;
 }
 
 @media (max-width: 767px) {

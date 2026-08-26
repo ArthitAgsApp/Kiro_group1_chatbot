@@ -10,15 +10,15 @@ interface BadgeProps {
 
 const variantStyles: Record<BadgeVariant, string> = {
   default:
-    "bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)]",
+    "bg-[var(--badge-default-bg)] text-[var(--badge-default-text)]",
   success:
-    "bg-green-50 text-[var(--color-success)]",
+    "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
   danger:
-    "bg-red-50 text-[var(--color-danger)]",
+    "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
   warning:
-    "bg-amber-50 text-[var(--color-warning)]",
+    "bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)]",
   accent:
-    "bg-[var(--color-accent-light)] text-[var(--color-accent)]",
+    "bg-[var(--badge-accent-bg)] text-[var(--badge-accent-text)]",
 };
 
 function Badge({ variant = "default", children, className = "" }: BadgeProps) {
