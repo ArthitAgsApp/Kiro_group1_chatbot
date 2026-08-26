@@ -14,11 +14,7 @@ function AppShell({ sidebarContent, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen">
-      <Header
-        userName="Developer"
-        userRole="DEVELOPER"
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-      />
+      <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
         {sidebarContent}

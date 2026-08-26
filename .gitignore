@@ -39,3 +39,16 @@ Group1ChatbotLLM.zip
 # ---- TypeScript ----
 *.tsbuildinfo
 next-env.d.ts
+
+# ---- K8s secrets (ห้าม commit — ใช้ k8s/base/secret.example.yaml เป็นแม่แบบ) ----
+k8s/base/secret.yaml
+
+# ---- Archives ----
+*.zip
+
+# ---- Terraform state / vars ----
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfvars
+infra/.terraform.lock.hcl

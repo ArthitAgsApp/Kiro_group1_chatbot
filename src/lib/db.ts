@@ -1,6 +1,7 @@
 /**
  * Prisma singleton — Prisma v7 requires driver adapter
- * กัน connection รั่วตอน HMR ใน dev
+ * Lazy initialization: connection created on first use, not at import time
+ * (prevents build errors when DATABASE_URL points to unavailable DB)
  */
 
 import { Pool } from "pg";
@@ -29,9 +30,15 @@ function createPrismaClient(): PrismaClient {
   });
 }
 
-export const db =
-  globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-}
+/**
+ * Get Prisma client (lazy singleton)
+ * Safe to import at module level — connection only created when accessed
+ */
+export const db = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    if (!globalForPrisma.prisma) {
+      globalForPrisma.prisma = createPrismaClient();
+    }
+    return (globalForPrisma.prisma as any)[prop];
+  },
+});

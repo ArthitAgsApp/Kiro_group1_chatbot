@@ -6,4 +6,5 @@ export { MessageThread } from "./MessageThread";
 export { MessageBubble } from "./MessageBubble";
 export { CodeBlock } from "./CodeBlock";
 export { ModelSelector } from "./ModelSelector";
+export { UserMenu } from "./UserMenu";
 export { Composer } from "./Composer";

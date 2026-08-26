@@ -35,6 +35,26 @@ export default function LoginPage() {
         <p className="text-[var(--fs-xs)] text-[var(--color-text-muted)] text-center mt-[var(--space-4)]">
           By signing in, you acknowledge our data handling policy
         </p>
+
+        {/* Footer — attribution */}
+        <div className="mt-[var(--space-6)] pt-[var(--space-4)] border-t border-[var(--color-border)]">
+          <p className="flex items-center justify-center gap-[var(--space-2)] text-[var(--fs-xs)] text-[var(--color-text-muted)]">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 2l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L10 14.3 5.1 17.2l1.3-5.6L2 7.8l5.8-.5z" />
+            </svg>
+            Powered by Kiro
+          </p>
+        </div>
       </div>
     </div>
   );

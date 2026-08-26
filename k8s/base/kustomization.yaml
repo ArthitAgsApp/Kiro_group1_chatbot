@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ags-ai-chat
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - app-deployment.yaml
+  - ingress.yaml
+
+commonLabels:
+  app.kubernetes.io/name: ags-ai-chat
+  app.kubernetes.io/managed-by: kustomize
+
+images:
+  - name: AGS_AI_CHAT_IMAGE
+    newName: 220496146199.dkr.ecr.ap-southeast-1.amazonaws.com/kiro-group-1-chat-bot-llm
+    newTag: latest

@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.aidlc
+.kiro
+workshopNo2
+tests
+coverage
+playwright-report
+*.log
+.env
+.env.local
+Group1ChatbotLLM.zip
+infra/.terraform
+infra/.terraform.lock.hcl
